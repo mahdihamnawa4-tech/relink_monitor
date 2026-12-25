@@ -5,14 +5,24 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Build with buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
         with:
-          command: buildozer and android debug
-          repository_roor: .
-          buildozer_version: stable
-      - name: Upload APK
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config uzlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install buildozer cython==0.29.36 virtualenv
+      - name: Clean old p4a path if exists
+        run: |
+          sed -i '/p4a.source_dir/d' buildozer.spec
+          sed -i '/p4a.branch/d' buildozer.spec
+      - name: Build APK
+        run: |
+          yes | buildozer android debug
+      - name: Upload APK000000
         uses: actions/upload-artifact@v4
         with:
-          name: package
+          name: relink_monitor-apk
           path: bin/*.apk
